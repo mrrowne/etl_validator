@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Прогон #{{ run.id }} — {{ run.dataset_name }}{% endblock %}
+{% block content %}
+
+<div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+    <a href="/" style="color:var(--muted);font-size:.9rem">← Назад</a>
+    <h1 style="margin:0">Прогон #{{ run.id }}: {{ run.dataset_name }}</h1>
+    <span class="badge badge-{{ run.status.value }}">{{ run.status.value }}</span>
+</div>
+
+<div class="grid-4" style="margin-bottom:1.5rem">
+    <div class="card stat-card">
+        <div class="value">{{ run.total_rows or '—' }}</div>
+        <div class="label">Строк в источнике</div>
+    </div>
+    <div class="card stat-card">
+        <div class="value" style="color:var(--warn)">{{ run.anomaly_count }}</div>
+        <div class="label">Аномалий</div>
+    </div>
+    <div class="card stat-card">
+        <div class="value" style="color:{% if (run.quality_score or 0) >= 70 %}var(--ok){% elif (run.quality_score or 0) >= 50 %}var(--warn){% else %}var(--danger){% endif %}">
+            {{ "%.1f"|format(run.quality_score) if run.quality_score is not none else '—' }}
+        </div>
+        <div class="label">Балл качества</div>
+        {% if run.quality_score is not none %}
+        <div class="score-bar" style="margin-top:.8rem">
+            <div class="score-fill" style="width:{{ run.quality_score }}%;background:{% if run.quality_score >= 70 %}var(--ok){% elif run.quality_score >= 50 %}var(--warn){% else %}var(--danger){% endif %}"></div>
+        </div>
+        {% endif %}
+    </div>
+    <div class="card stat-card">
+        <div class="value" style="color:var(--accent2)">{{ run.transformations | length }}</div>
+        <div class="label">Трансформаций</div>
+    </div>
+</div>
+
+{% if run.error_message %}
+<div class="card" style="border-color:var(--danger);margin-bottom:1.5rem">
+    <h2 style="color:var(--danger)">Ошибка</h2>
+    <code>{{ run.error_message }}</code>
+</div>
+{% endif %}
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Аномалии ({{ run.anomalies | length }})</h2>
+        {% if run.anomalies %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Колонка</th>
+                    <th>Тип</th>
+                    <th>Категория</th>
+                    <th>Серьёзность</th>
+                    <th>Строк</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for a in run.anomalies %}
+            <tr>
+                <td><code>{{ a.column_name }}</code></td>
+                <td style="font-size:.82rem;color:var(--muted)">{{ a.anomaly_type }}</td>
+                <td><span class="badge badge-medium">{{ a.category.value }}</span></td>
+                <td><span class="badge badge-{{ a.severity.value }}">{{ a.severity.value }}</span></td>
+                <td>{{ a.affected_rows or '—' }}</td>
+            </tr>
+            {% if a.llm_explanation %}
+            <tr>
+                <td colspan="5" style="background:rgba(108,99,255,.05);color:var(--muted);font-size:.82rem;padding:.5rem 1rem">
+                    💬 {{ a.llm_explanation }}
+                </td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Аномалий не обнаружено</div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Предложенные трансформации</h2>
+        {% if run.transformations %}
+        {% for t in run.transformations | sort(attribute='priority', reverse=True) %}
+        <div style="margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem">
+                <strong style="font-size:.95rem">{{ t.title }}</strong>
+                <span style="color:var(--muted);font-size:.78rem">приоритет: {{ t.priority }}</span>
+            </div>
+            <div style="color:var(--muted);font-size:.84rem;margin-bottom:.7rem">{{ t.description }}</div>
+            <pre>{{ t.pandas_code }}</pre>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty">Трансформаций нет</div>
+        {% endif %}
+    </div>
+</div>
+
+{% if run.column_stats and run.column_stats.columns %}
+<div class="card" style="margin-top:1.5rem">
+    <h2>Статистика по колонкам</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Колонка</th>
+                <th>Тип</th>
+                <th>Пропуски</th>
+                <th>Уникальных</th>
+                <th>Числовые параметры</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for col, stat in run.column_stats.columns.items() %}
+        <tr>
+            <td><code>{{ col }}</code></td>
+            <td style="color:var(--muted);font-size:.82rem">{{ stat.dtype }}</td>
+            <td>
+                {% if stat.null_count > 0 %}
+                <span style="color:var(--warn)">{{ stat.null_count }}</span>
+                {% else %}
+                <span style="color:var(--ok)">0</span>
+                {% endif %}
+            </td>
+            <td>{{ stat.unique_count }}</td>
+            <td style="font-size:.8rem;color:var(--muted)">
+                {% if stat.numeric %}
+                μ={{ "%.2f"|format(stat.numeric.mean) }}, σ={{ "%.2f"|format(stat.numeric.std) }},
+                min={{ "%.2f"|format(stat.numeric.min) }}, max={{ "%.2f"|format(stat.numeric.max) }}
+                {% else %}—{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% endblock %}

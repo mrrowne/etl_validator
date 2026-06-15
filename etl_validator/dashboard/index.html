@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}ETL Validator — Дашборд{% endblock %}
+{% block content %}
+
+<h1>Дашборд качества данных</h1>
+
+<div class="grid-4">
+    <div class="card stat-card">
+        <div class="value">{{ total_runs }}</div>
+        <div class="label">Прогонов пайплайна</div>
+    </div>
+    <div class="card stat-card">
+        <div class="value" style="color:var(--accent2)">{{ avg_score }}</div>
+        <div class="label">Средний балл качества</div>
+        <div class="score-bar" style="margin-top:.8rem">
+            <div class="score-fill" style="width:{{ avg_score }}%;background:{% if avg_score >= 70 %}var(--ok){% elif avg_score >= 50 %}var(--warn){% else %}var(--danger){% endif %}"></div>
+        </div>
+    </div>
+    <div class="card stat-card">
+        <div class="value" style="color:var(--warn)">{{ categories.values() | sum }}</div>
+        <div class="label">Всего аномалий</div>
+    </div>
+    <div class="card stat-card">
+        <div class="value" style="color:var(--ok)">{{ categories | length }}</div>
+        <div class="label">Типов аномалий</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Последние прогоны</h2>
+        {% if runs %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Датасет</th>
+                    <th>Статус</th>
+                    <th>Строк</th>
+                    <th>Аномалий</th>
+                    <th>Балл</th>
+                    <th>Дата</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for run in runs %}
+            <tr>
+                <td><a href="/run/{{ run.id }}">{{ run.id }}</a></td>
+                <td>{{ run.dataset_name }}</td>
+                <td>
+                    <span class="badge badge-{{ run.status.value }}">{{ run.status.value }}</span>
+                </td>
+                <td>{{ run.total_rows or '—' }}</td>
+                <td>{{ run.anomaly_count }}</td>
+                <td>
+                    {% if run.quality_score is not none %}
+                    <span style="color:{% if run.quality_score >= 70 %}var(--ok){% elif run.quality_score >= 50 %}var(--warn){% else %}var(--danger){% endif %}">
+                        {{ "%.1f"|format(run.quality_score) }}
+                    </span>
+                    {% else %}—{% endif %}
+                </td>
+                <td style="color:var(--muted);font-size:.82rem">
+                    {{ run.started_at.strftime('%d.%m %H:%M') if run.started_at else '—' }}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Прогонов пока нет.<br><br>
+            Запустите пайплайн через <a href="/docs#/pipeline/run_pipeline_api_v1_pipeline_run_post">API</a>.
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Аномалии по категориям</h2>
+        {% if categories %}
+        {% set total = categories.values() | sum %}
+        {% for cat, count in categories.items() %}
+        <div style="margin-bottom:1rem">
+            <div style="display:flex;justify-content:space-between;margin-bottom:.3rem">
+                <span style="font-size:.88rem">{{ cat }}</span>
+                <span style="color:var(--muted);font-size:.82rem">{{ count }}</span>
+            </div>
+            <div class="score-bar">
+                <div class="score-fill" style="width:{{ (count / total * 100)|round }}%;background:var(--accent)"></div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty">Данных нет</div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

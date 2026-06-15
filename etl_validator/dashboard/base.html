@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ETL Validator{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d2e;
+            --card: #20243a;
+            --border: #2d3154;
+            --accent: #6c63ff;
+            --accent2: #00d4aa;
+            --danger: #ff5c7c;
+            --warn: #ffb347;
+            --ok: #4caf82;
+            --text: #e8eaf6;
+            --muted: #8a91b4;
+            --radius: 12px;
+        }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', 'Segoe UI', sans-serif; min-height: 100vh; }
+        nav {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            height: 60px;
+            gap: 2rem;
+        }
+        nav .logo { font-weight: 700; font-size: 1.1rem; color: var(--accent); letter-spacing: .5px; }
+        nav a { color: var(--muted); text-decoration: none; font-size: .9rem; transition: color .2s; }
+        nav a:hover { color: var(--text); }
+        .container { max-width: 1280px; margin: 0 auto; padding: 2rem; }
+        h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 1.5rem; }
+        h2 { font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+        .stat-card { text-align: center; }
+        .stat-card .value { font-size: 2.2rem; font-weight: 800; color: var(--accent); }
+        .stat-card .label { font-size: .8rem; color: var(--muted); margin-top: .3rem; }
+        table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+        th { text-align: left; color: var(--muted); font-weight: 500; padding: .7rem 1rem; border-bottom: 1px solid var(--border); }
+        td { padding: .7rem 1rem; border-bottom: 1px solid var(--border); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(108,99,255,.06); }
+        .badge {
+            display: inline-block;
+            padding: .2rem .6rem;
+            border-radius: 20px;
+            font-size: .75rem;
+            font-weight: 600;
+        }
+        .badge-success { background: rgba(76,175,130,.15); color: var(--ok); }
+        .badge-running { background: rgba(108,99,255,.15); color: var(--accent); }
+        .badge-failed  { background: rgba(255,92,124,.15); color: var(--danger); }
+        .badge-partial { background: rgba(255,179,71,.15); color: var(--warn); }
+        .badge-critical { background: rgba(255,92,124,.2); color: var(--danger); }
+        .badge-high    { background: rgba(255,179,71,.2); color: var(--warn); }
+        .badge-medium  { background: rgba(108,99,255,.2); color: var(--accent); }
+        .badge-low     { background: rgba(76,175,130,.2); color: var(--ok); }
+        .score-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: .5rem; }
+        .score-fill { height: 100%; border-radius: 4px; transition: width .3s; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .empty { color: var(--muted); text-align: center; padding: 3rem; }
+        code { background: rgba(108,99,255,.15); color: var(--accent2); padding: .15rem .4rem; border-radius: 4px; font-size: .85rem; font-family: 'Fira Code', monospace; }
+        pre { background: #13151f; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: .82rem; line-height: 1.6; color: var(--accent2); font-family: 'Fira Code', monospace; }
+    </style>
+</head>
+<body>
+<nav>
+    <span class="logo">⚡ ETL Validator</span>
+    <a href="/">Дашборд</a>
+    <a href="/docs">API</a>
+</nav>
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>
